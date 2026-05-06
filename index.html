@@ -333,25 +333,38 @@
       <h2 id="modalTitle">Request a Booking</h2>
       <button class="modal__close" aria-label="Close" data-close>&times;</button>
     </div>
+    <!-- Success state (shown by Formspree after submit) -->
+    <div data-fs-success class="fs-success" hidden>
+      <p class="fs-success__icon">&#10004;</p>
+      <h3>Request Sent!</h3>
+      <p class="muted">We received your booking request and will confirm by email or text shortly.</p>
+      <button type="button" class="btn btn--light" data-close style="margin-top:.8rem">Close</button>
+    </div>
+
     <p class="muted">Select a package and preferred time. We'll confirm by email/text.</p>
 
-    <form id="bookingForm" class="form" novalidate>
+    <div data-fs-error class="fs-form-error"></div>
+
+    <form id="bookingForm" class="form" action="https://formspree.io/f/mdabdojq" method="POST">
       <div class="grid">
         <label>
           <span>Full name</span>
-          <input type="text" name="name" placeholder="John Doe" required />
+          <input type="text" name="name" placeholder="John Doe" required data-fs-field />
+          <span class="fs-field-error" data-fs-error="name"></span>
         </label>
         <label>
           <span>Phone</span>
-          <input type="tel" name="phone" placeholder="(555) 555-5555" required />
+          <input type="tel" name="phone" placeholder="(555) 555-5555" required data-fs-field />
+          <span class="fs-field-error" data-fs-error="phone"></span>
         </label>
         <label>
           <span>Email</span>
-          <input type="email" name="email" placeholder="you@example.com" required />
+          <input type="email" name="email" placeholder="you@example.com" required data-fs-field />
+          <span class="fs-field-error" data-fs-error="email"></span>
         </label>
         <label>
           <span>Package</span>
-          <select name="packageId" id="packageSelect">
+          <select name="packageId" id="packageSelect" data-fs-field>
             <option value="p1">Package 1 – Basic Wash &amp; Interior Refresh ($80–$120 / $120–$160)</option>
             <option value="p2">Package 2 – Wash &amp; Wax ($180–$240 / $220–$280)</option>
             <option value="p3">Package 3 – Wash + Wax + Engine Bay ($300–$360 / $340–$400)</option>
@@ -363,32 +376,39 @@
       <div class="grid grid--three">
         <label>
           <span>Preferred date</span>
-          <input type="date" name="date" required />
+          <input type="date" name="date" required data-fs-field />
+          <span class="fs-field-error" data-fs-error="date"></span>
         </label>
         <label>
           <span>Preferred time</span>
-          <input type="time" name="time" required />
+          <input type="time" name="time" required data-fs-field />
+          <span class="fs-field-error" data-fs-error="time"></span>
         </label>
         <label>
           <span>Vehicle</span>
-          <input type="text" name="vehicle" placeholder="Year Make Model (Color)" required />
+          <input type="text" name="vehicle" placeholder="Year Make Model (Color)" required data-fs-field />
+          <span class="fs-field-error" data-fs-error="vehicle"></span>
         </label>
       </div>
 
       <label>
         <span>Notes (pet hair, stains, etc.)</span>
-        <textarea name="notes" placeholder="Anything we should know ahead of time?"></textarea>
+        <textarea name="notes" placeholder="Anything we should know ahead of time?" data-fs-field></textarea>
       </label>
 
       <div class="actions">
         <button type="button" class="btn btn--outline" data-close>Cancel</button>
-        <button type="submit" class="btn btn--light" id="sendRequest">Send to D&amp;V Detailing</button>
+        <button type="submit" class="btn btn--light" data-fs-submit-btn>Send to D&amp;V Detailing</button>
       </div>
-      <p id="formError" class="tiny" style="color:#f87171;display:none;margin-top:.5rem;">Please fill in all required fields before sending.</p>
     </form>
   </div>
 </div>
 
 <script src="script.js"></script>
+<script>
+  window.formspree = window.formspree || function () { (formspree.q = formspree.q || []).push(arguments); };
+  formspree('initForm', { formElement: '#bookingForm', formId: 'mdabdojq' });
+</script>
+<script src="https://unpkg.com/@formspree/ajax@1" defer></script>
 </body>
 </html>

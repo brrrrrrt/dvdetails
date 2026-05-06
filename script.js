@@ -1,33 +1,3 @@
-/* ── Packages + Mailto ── */
-const packages = {
-  p1: { tier: 'Package 1', name: 'Basic Wash & Interior Refresh',       price: 'Sedan $80–$120 / SUV/Truck $120–$160' },
-  p2: { tier: 'Package 2', name: 'Wash & Wax',                          price: 'Sedan $180–$240 / SUV/Truck $220–$280' },
-  p3: { tier: 'Package 3', name: 'Wash + Wax + Engine Bay Detail',      price: 'Sedan $300–$360 / SUV/Truck $340–$400' },
-  p4: { tier: 'Package 4', name: 'Full Ceramic Coating Detail',         price: '$1,400–$2,400+' },
-};
-const BUSINESS_EMAIL = 'dv.detail.usa@gmail.com';
-
-function buildMailto({ name, phone, email, packageId, date, time, vehicle, notes }) {
-  const pkg = packages[packageId] || {};
-  const subject = encodeURIComponent(`New Booking Request – ${pkg.name || 'Detailing'} – D&V Detailing`);
-  const body = encodeURIComponent(
-    [
-      `Name: ${name}`,
-      `Phone: ${phone}`,
-      `Email: ${email}`,
-      `Vehicle: ${vehicle}`,
-      `Package: ${pkg.tier || ''} – ${pkg.name || ''}`,
-      `Price Range: ${pkg.price || ''}`,
-      `Preferred Date: ${date}`,
-      `Preferred Time: ${time}`,
-      notes ? `Notes: ${notes}` : '',
-      '',
-      'Sent via D&V Detailing website booking form',
-    ].filter(Boolean).join('\n')
-  );
-  return `mailto:${BUSINESS_EMAIL}?subject=${subject}&body=${body}`;
-}
-
 /* ── Nav scroll effect ── */
 const nav = document.querySelector('.nav');
 window.addEventListener('scroll', () => {
@@ -52,7 +22,7 @@ const sectionObserver = new IntersectionObserver((entries) => {
 sections.forEach(s => sectionObserver.observe(s));
 
 /* ── Mobile menu ── */
-const menuBtn  = document.getElementById('menuBtn');
+const menuBtn    = document.getElementById('menuBtn');
 const mobileMenu = document.getElementById('mobileMenu');
 
 function openMobileMenu() {
@@ -74,12 +44,10 @@ if (menuBtn && mobileMenu) {
     mobileMenu.classList.contains('is-open') ? closeMobileMenu() : openMobileMenu();
   });
 
-  // Close when any mobile nav link is clicked
   mobileMenu.querySelectorAll('.mobile__link').forEach(link => {
     link.addEventListener('click', closeMobileMenu);
   });
 
-  // Close when clicking outside
   document.addEventListener('click', (e) => {
     if (mobileMenu.classList.contains('is-open') &&
         !mobileMenu.contains(e.target) &&
@@ -89,7 +57,7 @@ if (menuBtn && mobileMenu) {
   });
 }
 
-/* ── Scroll-reveal (IntersectionObserver) ── */
+/* ── Scroll-reveal ── */
 const revealObserver = new IntersectionObserver((entries) => {
   entries.forEach(entry => {
     if (entry.isIntersecting) {
@@ -102,16 +70,13 @@ const revealObserver = new IntersectionObserver((entries) => {
 document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
 
 /* ── Booking Modal ── */
-const modal       = document.getElementById('bookingModal');
+const modal         = document.getElementById('bookingModal');
 const packageSelect = document.getElementById('packageSelect');
-const form        = document.getElementById('bookingForm');
-const formError   = document.getElementById('formError');
+const fsSuccess     = modal ? modal.querySelector('[data-fs-success]') : null;
 
 const openers = [
   'openBooking', 'openBooking2', 'openBooking3', 'openBooking4', 'openBooking5', 'openBookingMobile'
 ].map(id => document.getElementById(id)).filter(Boolean);
-
-const closers = Array.from(document.querySelectorAll('[data-close]'));
 
 function openModal() {
   modal.removeAttribute('hidden');
@@ -123,13 +88,13 @@ function closeModal() {
   modal.setAttribute('hidden', '');
   modal.setAttribute('aria-hidden', 'true');
   document.body.style.overflow = '';
-  if (formError) formError.style.display = 'none';
-  // Reset field border colors
-  if (form) form.querySelectorAll('[required]').forEach(f => (f.style.borderColor = ''));
 }
 
 openers.forEach(btn => btn.addEventListener('click', openModal));
-closers.forEach(el => el.addEventListener('click', closeModal));
+
+document.querySelectorAll('[data-close]').forEach(el => {
+  el.addEventListener('click', closeModal);
+});
 
 modal.addEventListener('click', (e) => {
   if (e.target.classList.contains('modal__backdrop')) closeModal();
@@ -147,47 +112,25 @@ document.querySelectorAll('.selectPackage').forEach(btn => {
   });
 });
 
-/* Form submit — validates then opens mail client */
-if (form) {
-  form.addEventListener('submit', (e) => {
-    e.preventDefault();
-
-    let valid = true;
-    form.querySelectorAll('[required]').forEach(field => {
-      const empty = !field.value.trim();
-      field.style.borderColor = empty ? '#cc1111' : '';
-      if (empty) valid = false;
-    });
-
-    if (!valid) {
-      if (formError) formError.style.display = 'block';
-      form.querySelector('[required]:placeholder-shown, [required][value=""]')?.focus();
-      return;
+/* Watch for Formspree success — show toast then auto-close modal after 3s */
+if (fsSuccess) {
+  const successObserver = new MutationObserver(() => {
+    const visible = !fsSuccess.hasAttribute('hidden') &&
+                    getComputedStyle(fsSuccess).display !== 'none';
+    if (visible) {
+      showToast('Booking request sent to D&V Detailing!');
+      setTimeout(closeModal, 3500);
     }
-
-    if (formError) formError.style.display = 'none';
-    const data = Object.fromEntries(new FormData(form).entries());
-    // Open mailto in same window — triggers default mail app addressed to owner
-    window.location.href = buildMailto(data);
-    // Show toast after brief delay (mail client takes a moment to open)
-    setTimeout(showToast, 800);
   });
-
-  // Live-clear field error highlight on input
-  form.querySelectorAll('[required]').forEach(field => {
-    field.addEventListener('input', () => {
-      if (field.value.trim()) field.style.borderColor = '';
-    });
-  });
+  successObserver.observe(fsSuccess, { attributes: true, attributeFilter: ['hidden', 'style'] });
 }
 
-/* ── Toast notification ── */
-function showToast() {
+/* ── Toast ── */
+function showToast(msg) {
   const toast = document.createElement('div');
   toast.className = 'toast';
-  toast.textContent = '✔ Request sent to D&V Detailing!';
+  toast.textContent = '✔ ' + msg;
   document.body.appendChild(toast);
-  // Trigger animation
   requestAnimationFrame(() => toast.classList.add('toast--visible'));
   setTimeout(() => {
     toast.classList.remove('toast--visible');
