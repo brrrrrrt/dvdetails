@@ -5,7 +5,7 @@ const packages = {
   p3: { tier: 'Package 3', name: 'Wash + Wax + Engine Bay Detail',      price: 'Sedan $300–$360 / SUV/Truck $340–$400' },
   p4: { tier: 'Package 4', name: 'Full Ceramic Coating Detail',         price: '$1,400–$2,400+' },
 };
-const BUSINESS_EMAIL = 'dv.details.usa@gmail.com';
+const BUSINESS_EMAIL = 'dv.detail.usa@gmail.com';
 
 function buildMailto({ name, phone, email, packageId, date, time, vehicle, notes }) {
   const pkg = packages[packageId] || {};
