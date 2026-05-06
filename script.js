@@ -167,7 +167,10 @@ if (form) {
 
     if (formError) formError.style.display = 'none';
     const data = Object.fromEntries(new FormData(form).entries());
+    // Open mailto in same window — triggers default mail app addressed to owner
     window.location.href = buildMailto(data);
+    // Show toast after brief delay (mail client takes a moment to open)
+    setTimeout(showToast, 800);
   });
 
   // Live-clear field error highlight on input
@@ -176,6 +179,20 @@ if (form) {
       if (field.value.trim()) field.style.borderColor = '';
     });
   });
+}
+
+/* ── Toast notification ── */
+function showToast() {
+  const toast = document.createElement('div');
+  toast.className = 'toast';
+  toast.textContent = '✔ Request sent to D&V Detailing!';
+  document.body.appendChild(toast);
+  // Trigger animation
+  requestAnimationFrame(() => toast.classList.add('toast--visible'));
+  setTimeout(() => {
+    toast.classList.remove('toast--visible');
+    setTimeout(() => toast.remove(), 400);
+  }, 4000);
 }
 
 /* ── Footer year ── */

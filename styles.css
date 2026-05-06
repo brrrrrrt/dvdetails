@@ -273,6 +273,20 @@ border-color:var(--red);box-shadow:0 0 0 3px rgba(204,17,17,.15);
 }
 .form .actions{display:flex;gap:.6rem;justify-content:flex-end;margin-top:.6rem}
 
+/* ── Toast ── */
+.toast{
+position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%) translateY(80px);
+background:#0f0f0f;color:#e5e7eb;border:1px solid #4a1212;
+border-left:3px solid var(--red);
+padding:.7rem 1.4rem;border-radius:.75rem;
+font-size:.9rem;font-weight:600;white-space:nowrap;
+box-shadow:0 8px 32px rgba(0,0,0,.6);
+z-index:2000;opacity:0;
+transition:transform .35s var(--ease), opacity .35s var(--ease);
+pointer-events:none;
+}
+.toast--visible{transform:translateX(-50%) translateY(0);opacity:1}
+
 /* ── Scrollbar ── */
 ::-webkit-scrollbar{width:6px}
 ::-webkit-scrollbar-track{background:var(--black)}
